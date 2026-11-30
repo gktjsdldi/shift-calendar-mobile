@@ -65,6 +65,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padd
 #closePicker:hover,#closePicker:focus-visible{color:var(--ink)}
 #pickerMonths{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}#pickerMonths [aria-pressed=true]{border-color:var(--accent);background:var(--selected);font-weight:700}
 @media(max-width:380px){.month-actions button{padding:0 .32rem;font-size:.8rem}#prev,#next{min-width:27px}.themes button{width:36px}}
+#calendarView.restoring :is(#detail,#stamp,#pcStatus){display:none}
 #installArea{margin:.6rem 0 0}
 #installArea button{font-size:.9rem;padding:0 .75rem}
 #installHelp{margin-top:.4rem;padding:.7rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card)}
@@ -80,7 +81,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padd
     <input id="installUrl" aria-label="복사할 달력 주소" readonly hidden>
   </div>
 </section>
-<section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
+<section id="gate" aria-labelledby="gateTitle" hidden><h2 id="gateTitle">시크릿 키 입력</h2>
 <form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
 <div id="calendarView" hidden><section id="monthPanel"><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><div class="month-actions"><button id="today">오늘</button><button id="jump" aria-haspopup="dialog">월간이동</button></div><button id="next" aria-label="다음 달">›</button></nav>
@@ -173,7 +174,7 @@ function render(){
     const team=snapshot?getShiftLabel(date):'';
     const dayEvents=entries(key,date);
     const workCount=dayEvents.filter(e=>e.kind==='work').length;
-    const counts=dayEvents.some(e=>!e.kind)
+    const counts=!snapshot ? [] : dayEvents.some(e=>!e.kind)
       ? [['전체',dayEvents.length]]
       : [['근무',workCount],['일정',dayEvents.length-workCount]];
     b.className='day '+(holiday?'holiday':wd===0?'sun':wd===6?'sat':'');b.dataset.key=key;
@@ -300,7 +301,10 @@ async function readEnvelope(){
 }
 const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 let access=null;
-try{access=JSON.parse(localStorage.getItem(REMEMBER))}catch{}
+try{
+  const saved=JSON.parse(localStorage.getItem(REMEMBER));
+  if(typeof saved?.key==='string' && saved.key && typeof saved.salt==='string' && saved.salt)access=saved;
+}catch{}
 let lastPcSignal=0;
 function showPcStatus(reachable){
   const status=$('pcStatus');
@@ -357,7 +361,7 @@ async function refresh(password){
     if(changedDay){if(selected===lastToday)selected=today;lastToday=today}
     if(!snapshot || next.publishedAt>snapshot.publishedAt){snapshot=next;render()}
     else if(changedDay)render();
-    $('gate').hidden=true;$('calendarView').hidden=false;
+    $('gate').hidden=true;$('calendarView').classList.remove('restoring');$('calendarView').hidden=false;
     $('stamp').textContent='마지막 게시 · '+new Date(snapshot.publishedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국시간)';
     $('status').textContent=rememberError?'이 브라우저에서는 키를 저장할 수 없어 다음 접속 때 다시 입력해야 합니다.':'';
   }catch{
@@ -365,11 +369,21 @@ async function refresh(password){
       showPcStatus(false);
       $('status').textContent='갱신하지 못했습니다. 마지막으로 받은 일정을 표시합니다.';
     }
+    else if(access && !password) $('status').textContent='일정을 불러오지 못했습니다. 연결되면 다시 시도합니다.';
     else $('gateMessage').textContent='달력을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';
   }finally{loading=false;$('unlockBtn').disabled=false}
 }
 $('gateForm').onsubmit=e=>{e.preventDefault();refresh($('secret').value)};
-refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
+if(access){
+  $('calendarView').classList.add('restoring');
+  render();
+  $('status').textContent='일정을 불러오는 중입니다.';
+  $('calendarView').hidden=false;
+  refresh();
+}else{
+  $('gate').hidden=false;
+}
+setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 </script><script>
 (() => {
