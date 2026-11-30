@@ -30,7 +30,6 @@ header::after{top:-65%;right:-12%;transform:rotate(21deg)}
 nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.85rem 0}
 #month{font-size:clamp(1.07rem,5.3vw,1.9rem);font-weight:800;letter-spacing:-.05em;white-space:nowrap}
 #prev,#next{min-width:32px;font-size:1.55rem;background:transparent;border-color:transparent}.month-actions{gap:.28rem}.month-actions button{padding:0 .5rem;white-space:nowrap;font-size:.88rem}
-#jump::after{content:"⌄";margin-left:.23rem;color:var(--muted)}
 #week,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));touch-action:pan-y pinch-zoom}
 #week{text-align:center;border-block:1px solid var(--line);font-size:.85rem}#week b{padding:.32rem 0}
 #grid{border-bottom:1px solid var(--line)}
@@ -57,8 +56,10 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padd
 #unlockBtn{background:var(--accent);color:var(--bg);font-weight:700}#gateMessage{color:var(--warning)}.meta{font-size:.85rem}
 #monthPicker{width:min(20rem,92vw);padding:1rem}#monthPicker::backdrop{background:rgb(0 0 0/.55)}
 .picker-heading,.picker-year{justify-content:space-between;margin-bottom:.7rem}#monthPicker button{min-width:44px}
+#closePicker{width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--muted);font-size:.9rem;line-height:1}
+#closePicker:hover,#closePicker:focus-visible{color:var(--ink)}
 #pickerMonths{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}#pickerMonths [aria-pressed=true]{border-color:var(--accent);background:var(--selected);font-weight:700}
-@media(max-width:380px){.month-actions button{padding:0 .32rem;font-size:.8rem}#prev,#next{min-width:27px}.themes button{width:36px}#jump::after{display:none}}
+@media(max-width:380px){.month-actions button{padding:0 .32rem;font-size:.8rem}#prev,#next{min-width:27px}.themes button{width:36px}}
 </style></head><body><main><header><div class="brand"><svg class="plane-icon" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2.5 1.5V22l4-1 4 1v-1.5L13 19v-5.5l8 2.5z"/></svg><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light" aria-label="라이트모드" title="라이트모드"><span aria-hidden="true">☼</span></button><button type="button" data-mode="dark" aria-label="다크모드" title="다크모드"><span aria-hidden="true">☾</span></button></div></header>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
 <form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
