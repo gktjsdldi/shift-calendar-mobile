@@ -17,14 +17,14 @@ ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-lef
 [hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:var(--action)}#gateMessage{color:var(--warning)}
 header{display:flex;gap:.45rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.themes{display:flex;gap:3px}.themes button{padding:.3rem .55rem;font-size:.82rem}.themes [aria-pressed=true]{border-color:var(--mark);background:var(--selected);font-weight:700}#unlockBtn{color:white}
 .day span{max-width:100%;overflow-wrap:anywhere;font-size:clamp(.59rem,2.65vw,.73rem)}
-#roster{margin:.45rem 0;overflow-wrap:anywhere}#roster p{margin:.12rem 0}
+#shiftLine{overflow-wrap:anywhere}#shift{white-space:nowrap}#grid,#week{touch-action:pan-y pinch-zoom}
 </style></head><body><main><header><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light">라이트모드</button><button type="button" data-mode="dark">다크모드</button></div></header>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
 <form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
-<div id="calendarView" hidden><section><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
+<div id="calendarView" hidden><section id="monthPanel"><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
 <div id="week" aria-hidden="true"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
-<section id="detail"><h2 id="dateLabel"></h2><p id="shift" class="meta"></p><div id="roster" hidden><p>주간근무: <span id="dayNames"></span></p><p>야간근무: <span id="nightNames"></span></p></div><ul id="items"></ul></section>
+<section id="detail"><h2 id="dateLabel"></h2><p id="shiftLine" class="meta"><span id="shift"></span><span id="roster" hidden> · 주간근무: <span id="dayNames"></span> · 야간근무: <span id="nightNames"></span></span><span id="holiday"></span></p><ul id="items"></ul></section>
 <p id="status" role="status"></p><small id="stamp"></small></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -108,19 +108,20 @@ function render(){
     const dayEvents=entries(key,date);
     const workCount=dayEvents.filter(e=>e.kind==='work').length;
     const counts=dayEvents.some(e=>!e.kind)
-      ? ['전체: '+dayEvents.length+'건']
-      : ['일정: '+(dayEvents.length-workCount)+'건','근무: '+workCount+'건'];
+      ? [['전체',dayEvents.length]]
+      : [['일정',dayEvents.length-workCount],['근무',workCount]];
     b.className='day '+(holiday?'holiday':wd===0?'sun':wd===6?'sat':'');b.dataset.key=key;
     if(d===1)b.style.gridColumnStart=wd+1;
     b.setAttribute('aria-pressed',String(key===selected));if(key===lastToday)b.setAttribute('aria-current','date');
-    b.setAttribute('aria-label',[m+1+'월 '+d+'일',weekday[wd]+'요일',team,holiday,...counts].filter(Boolean).join(' '));
-    for(const [tag,value] of [['strong',d],['small',team],...counts.map(value=>['span',value])]){
+    b.setAttribute('aria-label',[m+1+'월 '+d+'일',weekday[wd]+'요일',team,holiday,...counts.map(([label,n])=>label+' '+n+'건')].filter(Boolean).join(' '));
+    for(const [tag,value] of [['strong',d],['small',team],...counts.map(([,n])=>['span',n+'건'])]){
       const el=document.createElement(tag);el.textContent=value;b.append(el);
     }grid.append(b);
   }
   $('dateLabel').textContent=(m+1)+'월 '+active.getDate()+'일 ('+weekday[active.getDay()]+')';
   const holiday=snapshot?.holidays.find(h=>h.date===selected)?.name;
-  $('shift').textContent=snapshot?[getShiftLabel(active)+' 근무조',holiday].filter(Boolean).join(' · '):'';
+  $('shift').textContent=snapshot?getShiftLabel(active)+' 근무조':'';
+  $('holiday').textContent=holiday?' · '+holiday:'';
   const groups=snapshot?.settings.shiftMembers;
   $('roster').hidden=!groups;
   const teams=snapshot?getShiftLabel(active):'';
@@ -137,6 +138,28 @@ function changeMonth(delta){const d=parseKey(selected);selected=dateKey(new Date
 $('prev').onclick=()=>changeMonth(-1);$('next').onclick=()=>changeMonth(1);
 $('today').onclick=()=>{selected=koreaDay.format(new Date());render()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){selected=b.dataset.key;render();$('grid').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+const monthPanel=$('monthPanel');
+let swipeStart=null;
+monthPanel.addEventListener('touchstart',e=>{
+  swipeStart=e.touches.length===1 ? e.touches[0] : null;
+},{passive:true});
+monthPanel.addEventListener('touchmove',e=>{
+  if(!swipeStart)return;
+  const dx=Math.abs(e.touches[0].clientX-swipeStart.clientX);
+  const dy=Math.abs(e.touches[0].clientY-swipeStart.clientY);
+  if(e.touches.length!==1 || (dy>12 && dy>dx))swipeStart=null;
+},{passive:true});
+monthPanel.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
+monthPanel.addEventListener('touchend',e=>{
+  const start=swipeStart;
+  swipeStart=null;
+  const end=e.changedTouches[0];
+  if(!start || e.touches.length || end.identifier!==start.identifier)return;
+  const dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
+  if(Math.abs(dx)<48 || Math.abs(dx)<1.5*Math.abs(dy))return;
+  if(e.cancelable)e.preventDefault();
+  changeMonth(dx<0?-1:1);
+},{passive:false});
 const REMEMBER='shift-calendar-mobile:access:v1';
 const dataUrl=location.hostname==='gktjsdldi.github.io'
   ? 'https://raw.githubusercontent.com/gktjsdldi/shift-calendar-mobile/refs/heads/secure-data/calendar.enc.json'
