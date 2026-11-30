@@ -109,7 +109,7 @@ $('today').onclick=()=>{selected=koreaDay.format(new Date());render()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){selected=b.dataset.key;render();$('grid').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
 const REMEMBER='shift-calendar-mobile:access:v1';
 const dataUrl=location.hostname==='gktjsdldi.github.io'
-  ? 'https://raw.githubusercontent.com/gktjsdldi/shift-calendar-mobile/secure-data/calendar.enc.json'
+  ? 'https://raw.githubusercontent.com/gktjsdldi/shift-calendar-mobile/refs/heads/secure-data/calendar.enc.json'
   : './calendar.enc.json';
 const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 let access=null;
