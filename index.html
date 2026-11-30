@@ -1,41 +1,69 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#152138"><title>김포공항 관제통신소 · 근무 달력</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071321"><title>김포공항 관제통신소 · 근무 달력</title>
 <style>
-:root{color-scheme:dark;--bg:#101827;--ink:#f1f5fa;--muted:#b6c6d9;--border:#354259;--card:#192539;--button:#263752;--outline:#455874;--week:#c5d1e3;--count:#a9d7ff;--sun:#ffabb0;--sat:#a9c8ff;--today:#85cfff;--selected:#364e70;--mark:#97d7ff;--focus:#ffdc87;--item:#26334a;--detail:#bacbdf;--action:#355781;--warning:#ffc9bf}
-:root[data-theme="light"]{color-scheme:light;--bg:#f3f5f9;--ink:#172239;--muted:#465a72;--border:#c6d1de;--card:#ffffff;--button:#f4f7fb;--outline:#bac7d7;--week:#3e5066;--count:#005795;--sun:#ac2737;--sat:#204e9c;--today:#2071b2;--selected:#dceaff;--mark:#2369a0;--focus:#8d5200;--item:#eef3fa;--detail:#4d6078;--action:#294e80;--warning:#982d26}
-
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,"Malgun Gothic",sans-serif}
-main{max-width:50rem;margin:auto;padding:1rem clamp(.5rem,3vw,1.5rem) 3rem}header{padding:.5rem .3rem 1rem}
-h1{font-size:1.25rem;margin:0}h2{font-size:1.15rem;margin:0}p{margin:.45rem 0}small,#status{color:var(--muted)}
-section{margin-bottom:.8rem;padding:clamp(.45rem,2vw,1rem);border:1px solid var(--border);border-radius:14px;background:var(--card)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:1rem}button{font:inherit;color:inherit;background:var(--button);border:1px solid var(--outline);border-radius:8px;cursor:pointer;min-height:44px}nav button{min-width:44px}
-#week,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#week{text-align:center;color:var(--week);font-size:.86rem;margin-bottom:.4rem}
-.day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;min-height:4.3rem;line-height:1.25}.day strong{font-size:1.05rem}.day small{font-size:.75rem}.day span{color:var(--count);font-size:.7rem}
-.sun strong,#week :first-child,.holiday strong{color:var(--sun)}.sat strong,#week :last-child{color:var(--sat)}.day[aria-current=date]{border:2px solid var(--today)}.day[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 -3px var(--mark)}button:focus-visible{outline:2px solid var(--focus)}
-ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-left:4px solid #88b8db;background:var(--item);border-radius:5px;margin:.35rem 0;overflow-wrap:anywhere;white-space:pre-wrap}.meta{color:var(--detail);font-size:.85rem}#detail{scroll-margin-top:.5rem}#stamp{font-size:.82rem}
-[hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:var(--action)}#gateMessage{color:var(--warning)}
-header{display:flex;gap:.45rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.themes{display:flex;gap:3px}.themes button{padding:.3rem .55rem;font-size:.82rem}.themes [aria-pressed=true]{border-color:var(--mark);background:var(--selected);font-weight:700}#unlockBtn{color:white}
-.day span{max-width:100%;overflow-wrap:anywhere;font-size:clamp(.59rem,2.65vw,.73rem)}
-.roster-line{display:block;margin-top:.45em}
-.event-group{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.45rem;margin-top:.4rem}
-.event-group h3{margin:0;padding:.12rem .38rem;border:1px solid var(--outline);border-radius:.35rem;color:var(--detail);font-size:.76rem}
-.event-group ul{display:flex;flex-wrap:wrap;gap:.25rem;margin:0}
-.event-group li{margin:0;padding:.16rem .45rem;border-left-width:3px;font-size:.88rem;max-width:100%}
-#pcStatus[data-alert]{color:var(--warning);font-weight:700}#shiftLine{overflow-wrap:anywhere}#shift{white-space:nowrap}#grid,#week{touch-action:pan-y pinch-zoom}
- .month-actions,.picker-heading,.picker-year{display:flex;align-items:center;gap:.3rem}
-#monthPicker{width:min(20rem,92vw);padding:1rem;border:1px solid var(--outline);border-radius:12px;background:var(--card);color:var(--ink)}
-#monthPicker::backdrop{background:rgb(0 0 0/.5)}
-.picker-heading,.picker-year{justify-content:space-between;margin-bottom:.7rem}
-#monthPicker button{min-width:44px}
-#pickerMonths{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
-#pickerMonths [aria-pressed=true]{background:var(--selected);border-color:var(--mark);font-weight:700}
-@media(max-width:380px){#month{font-size:1rem;white-space:nowrap}#monthPanel nav{gap:.15rem}#monthPanel nav button{min-width:34px;padding-inline:.3rem;font-size:.83rem;white-space:nowrap}.month-actions{gap:.15rem}}
-</style></head><body><main><header><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light">라이트모드</button><button type="button" data-mode="dark">다크모드</button></div></header>
+:root{
+  color-scheme:dark;--bg:#071321;--card:#0d1c30;--ink:#f3f7fb;--muted:#a9bacf;
+  --line:#34495f;--soft-line:#203349;--button:#14263b;--accent:#35e4de;--selected:#102a36;
+  --work:#91e7c3;--schedule:#bcbaff;--tag-ink:#0b1930;--sun:#ff897f;--sat:#94beff;--warning:#ffb7a5;
+}
+:root[data-theme="light"]{
+  color-scheme:light;--bg:#f8fbff;--card:#fff;--ink:#102438;--muted:#50627a;
+  --line:#acbfd0;--soft-line:#d6e0eb;--button:#edf3f8;--accent:#007d81;--selected:#e1f5f4;
+  --work:#116f53;--schedule:#5849a0;--tag-ink:#fff;--sun:#b53737;--sat:#295d9f;--warning:#9f381f;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 system-ui,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:48rem;margin:auto;padding:0 clamp(.55rem,2.6vw,1.4rem) max(1rem,env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(1.05rem,4.8vw,1.7rem);letter-spacing:-.045em}h2{font-size:1.17rem}
+button,input{font:inherit}button{min-height:44px;color:inherit;cursor:pointer;background:var(--button);border:1px solid var(--line);border-radius:.48rem}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+header{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:.35rem;padding:1rem .12rem .9rem;border-bottom:2px solid var(--accent)}
+header::before,header::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:55%;height:130%;right:0;top:20%;border:1px dashed var(--line);border-radius:50%;transform:rotate(-22deg);opacity:.55}
+header::after{top:-65%;right:-12%;transform:rotate(21deg)}
+.brand,.themes,.month-actions,.picker-heading,.picker-year{display:flex;align-items:center}
+.brand{gap:.48rem}.brand svg{color:var(--accent);width:clamp(1.45rem,6vw,2rem);height:auto}.brand small,.meta,#stamp{color:var(--muted)}
+.themes{flex:none;border:1px solid var(--line);border-radius:2rem;background:var(--bg)}
+.themes button{background:transparent;color:var(--muted);border:0;border-radius:2rem;width:42px;font-size:1.32rem;line-height:1}
+.themes [aria-pressed=true]{background:var(--button);color:var(--sat);box-shadow:inset 0 0 0 1px var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.85rem 0}
+#month{font-size:clamp(1.07rem,5.3vw,1.9rem);font-weight:800;letter-spacing:-.05em;white-space:nowrap}
+#prev,#next{min-width:32px;font-size:1.55rem;background:transparent;border-color:transparent}.month-actions{gap:.28rem}.month-actions button{padding:0 .5rem;white-space:nowrap;font-size:.88rem}
+#jump::after{content:"⌄";margin-left:.23rem;color:var(--muted)}
+#week,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));touch-action:pan-y pinch-zoom}
+#week{text-align:center;border-block:1px solid var(--line);font-size:.85rem}#week b{padding:.32rem 0}
+#grid{border-bottom:1px solid var(--line)}
+.day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:4.6rem;padding:.2rem 0;line-height:1.16;background:transparent;border:0;border-radius:0;box-shadow:inset -1px -1px var(--soft-line)}
+.day strong{font-size:1.07rem}.day small{margin:.06rem 0;color:var(--ink);font-size:.73rem}.day span{font-size:.73rem;max-width:100%;overflow-wrap:anywhere}
+.day .work{color:var(--work)}.day .schedule{color:var(--schedule)}
+.sun strong,.holiday strong,#week :first-child{color:var(--sun)}.sat strong,#week :last-child{color:var(--sat)}
+.day[aria-current=date] strong{border-radius:.3rem;background:var(--selected);color:var(--accent)}
+.day[aria-pressed=true]{border-radius:.3rem;box-shadow:inset 0 0 0 2px var(--accent);background:var(--selected)}
+#detail,#gate,dialog{border:1px solid var(--line);border-radius:.75rem;background:var(--card);color:var(--ink)}
+#detail{margin-top:.9rem;padding:.9rem 1rem;overflow-wrap:anywhere}#dateLabel{font-size:1.26rem}
+#shiftLine{font-size:.91rem;color:var(--ink);margin-top:.48rem}.roster-line{display:block;margin-top:.22rem}
+#items{margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem;font-size:.9rem}
+.event-group{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:.5rem}.event-group+.event-group{margin-top:.32rem}
+.event-group h3{padding:.08rem .4rem;border-radius:.24rem;font-size:.76rem;background:var(--muted);color:var(--tag-ink)}
+.event-group.work h3{background:var(--work)}.event-group.schedule h3{background:var(--schedule)}
+.event-group ul{list-style:none;padding:0}.event-group li{white-space:pre-wrap;overflow-wrap:anywhere}.event-group li+li{margin-top:.23rem}
+#status:not(:empty){margin-top:.55rem}#stamp{display:block;margin:.62rem 0;font-size:.73rem}
+#pcStatus{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem .55rem;border-top:1px solid var(--line);padding:.7rem .12rem 0;font-size:.78rem}
+#pcLabel{font-weight:650}#pcLabel::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;background:var(--muted)}
+#pcStatus[data-state=ok] #pcLabel::before{background:var(--work)}#pcStatus[data-state=alert] #pcLabel{color:var(--warning)}#pcStatus[data-state=alert] #pcLabel::before{background:var(--warning)}#pcTime{color:var(--muted)}
+#gate{max-width:30rem;margin:1.3rem auto;padding:1.15rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}
+#secret{min-width:0;padding:.75rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.45rem}
+#unlockBtn{background:var(--accent);color:var(--bg);font-weight:700}#gateMessage{color:var(--warning)}.meta{font-size:.85rem}
+#monthPicker{width:min(20rem,92vw);padding:1rem}#monthPicker::backdrop{background:rgb(0 0 0/.55)}
+.picker-heading,.picker-year{justify-content:space-between;margin-bottom:.7rem}#monthPicker button{min-width:44px}
+#pickerMonths{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}#pickerMonths [aria-pressed=true]{border-color:var(--accent);background:var(--selected);font-weight:700}
+@media(max-width:380px){.month-actions button{padding:0 .32rem;font-size:.8rem}#prev,#next{min-width:27px}.themes button{width:36px}#jump::after{display:none}}
+</style></head><body><main><header><div class="brand"><svg class="plane-icon" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2.5 1.5V22l4-1 4 1v-1.5L13 19v-5.5l8 2.5z"/></svg><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light" aria-label="라이트모드" title="라이트모드"><span aria-hidden="true">☼</span></button><button type="button" data-mode="dark" aria-label="다크모드" title="다크모드"><span aria-hidden="true">☾</span></button></div></header>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
 <form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
-<div id="calendarView" hidden><p id="pcStatus" class="meta" role="status"></p><section id="monthPanel"><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><div class="month-actions"><button id="today">오늘</button><button id="jump" aria-haspopup="dialog">월간이동</button></div><button id="next" aria-label="다음 달">›</button></nav>
+<div id="calendarView" hidden><section id="monthPanel"><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><div class="month-actions"><button id="today">오늘</button><button id="jump" aria-haspopup="dialog">월간이동</button></div><button id="next" aria-label="다음 달">›</button></nav>
 <dialog id="monthPicker" aria-labelledby="pickerTitle">
  <div class="picker-heading"><h2 id="pickerTitle">월간이동</h2><button id="closePicker" aria-label="닫기">×</button></div>
  <div class="picker-year"><button id="prevYear" aria-label="이전 연도">‹</button><strong id="pickerYear" aria-live="polite"></strong><button id="nextYear" aria-label="다음 연도">›</button></div>
@@ -43,7 +71,7 @@ header{display:flex;gap:.45rem 1rem;align-items:center;justify-content:space-bet
 </dialog>
 <div id="week" aria-hidden="true"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
 <section id="detail"><h2 id="dateLabel"></h2><p id="shiftLine" class="meta"><span id="shift"></span><span id="holiday"></span><span id="roster" hidden><span class="roster-line">주간근무: <span id="dayNames"></span></span><span class="roster-line">야간근무: <span id="nightNames"></span></span></span></p><div id="items"></div></section>
-<p id="status" role="status"></p><small id="stamp"></small></div></main><script>
+<p id="status" role="status"></p><small id="stamp"></small><footer id="pcStatus" role="status"><span id="pcLabel"></span><span id="pcTime"></span></footer></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const themeKey='shift-calendar-mobile:theme';
@@ -51,7 +79,7 @@ const themeButtons=document.querySelectorAll('[data-mode]');
 function setTheme(mode){
   document.documentElement.dataset.theme=mode;
   themeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
-  document.querySelector('meta[name="theme-color"]').content=mode==='light'?'#f3f5f9':'#101827';
+  document.querySelector('meta[name="theme-color"]').content=mode==='light'?'#f8fbff':'#071321';
 }
 let initialTheme='dark';
 try{if(localStorage.getItem(themeKey)==='light')initialTheme='light'}catch{}
@@ -132,8 +160,8 @@ function render(){
     if(d===1)b.style.gridColumnStart=wd+1;
     b.setAttribute('aria-pressed',String(key===selected));if(key===lastToday)b.setAttribute('aria-current','date');
     b.setAttribute('aria-label',[m+1+'월 '+d+'일',weekday[wd]+'요일',team,holiday,...counts.map(([label,n])=>label+' '+n+'건')].filter(Boolean).join(' '));
-    for(const [tag,value] of [['strong',d],['small',team],...counts.map(([,n])=>['span',n+'건'])]){
-      const el=document.createElement(tag);el.textContent=value;b.append(el);
+    for(const [tag,value,kind] of [['strong',d],['small',team],...counts.map(([label,n])=>['span',n+'건',label==='근무'?'work':label==='일정'?'schedule':'other'])]){
+      const el=document.createElement(tag);el.textContent=value;if(kind)el.className=kind;b.append(el);
     }grid.append(b);
   }
   $('dateLabel').textContent=(m+1)+'월 '+active.getDate()+'일 ('+weekday[active.getDay()]+')';
@@ -152,7 +180,7 @@ function render(){
     const rows=events.filter(event=>event.kind===kind);
     if(!rows.length)continue;
     const group=document.createElement('div');
-    group.className='event-group';
+    group.className='event-group '+(kind||'other');
     const heading=document.createElement('h3');
     heading.textContent=title;
     const list=document.createElement('ul');
@@ -258,12 +286,13 @@ function showPcStatus(reachable){
   const status=$('pcStatus');
   const stale=lastPcSignal>0 && Date.now()-lastPcSignal>=12*60*1000;
   const stamp=lastPcSignal ? new Date(lastPcSignal).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}) : '';
-  status.toggleAttribute('data-alert',!reachable || stale);
+  status.dataset.state=!reachable || stale ? 'alert' : lastPcSignal ? 'ok' : 'waiting';
   let text='캘린더 PC 연결 신호 대기 중';
   if(!reachable)text='PC 상태를 확인할 수 없습니다. 휴대폰 연결을 확인해 주세요.';
   else if(stale)text='캘린더 PC 연결 확인 필요';
   else if(lastPcSignal)text='캘린더 PC 연결 정상';
-  status.textContent=stamp ? text+' · 마지막 신호 '+stamp : text;
+  $('pcLabel').textContent=text;
+  $('pcTime').textContent=stamp?'마지막 신호 '+stamp:'';
 }
 function lock(message){
   if(picker.open)picker.close();
