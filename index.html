@@ -11,12 +11,15 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;marg
 .day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;min-height:4.3rem;line-height:1.25}.day strong{font-size:1.05rem}.day small{font-size:.75rem}.day span{color:#a9d7ff;font-size:.7rem}
 .sun strong,#week :first-child,.holiday strong{color:#ffabb0}.sat strong,#week :last-child{color:#a9c8ff}.day[aria-current=date]{border:2px solid #85cfff}.day[aria-pressed=true]{background:#364e70;box-shadow:inset 0 -3px #97d7ff}button:focus-visible{outline:2px solid #ffdc87}
 ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-left:4px solid #88b8db;background:#26334a;border-radius:5px;margin:.35rem 0;overflow-wrap:anywhere;white-space:pre-wrap}.meta{color:#bacbdf;font-size:.85rem}#detail{scroll-margin-top:.5rem}#stamp{font-size:.82rem}
-</style></head><body><main><header><h1>김포공항 관제통신소</h1><small>근무 달력</small></header>
-<section><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
+[hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:#355781}#gateMessage{color:#ffc9bf}</style></head><body><main><header><h1>김포공항 관제통신소</h1><small>근무 달력</small></header>
+<section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
+<form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
+<p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
+<div id="calendarView" hidden><section><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
 <div id="week" aria-hidden="true"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
 <section id="detail"><h2 id="dateLabel"></h2><p id="shift" class="meta"></p><ul id="items"></ul></section>
 <section id="notices" hidden><h2>공지사항</h2><ul id="noticeItems"></ul></section>
-<p id="status" role="status"></p><small id="stamp"></small></main><script>
+<p id="status" role="status"></p><small id="stamp"></small></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const koreaDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -104,19 +107,63 @@ function changeMonth(delta){const d=parseKey(selected);selected=dateKey(new Date
 $('prev').onclick=()=>changeMonth(-1);$('next').onclick=()=>changeMonth(1);
 $('today').onclick=()=>{selected=koreaDay.format(new Date());render()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){selected=b.dataset.key;render();$('grid').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
-async function refresh(){
-  if(loading)return;loading=true;
-  try{
-    const today=koreaDay.format(new Date());if(today!==lastToday){if(selected===lastToday)selected=today;lastToday=today;render()}
-    const res=await fetch(location.hostname==='gktjsdldi.github.io' ? 'https://raw.githubusercontent.com/gktjsdldi/shift-calendar-mobile/published/calendar.json?t='+Math.floor(Date.now()/30000) : './calendar.json',{cache:'no-store'});
-    if(!res.ok)throw Error();
-    const next=await res.json();
-    if(next.version!==1||!next.settings?.shiftCycle?.length||!Array.isArray(next.events)||!Array.isArray(next.notices)||!Array.isArray(next.holidays))throw Error();
-    if(snapshot?.publishedAt!==next.publishedAt){snapshot=next;render()}
-    $('stamp').textContent='마지막 게시 · '+new Date(next.publishedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국시간)';
-    $('status').textContent='';
-  }catch{ $('status').textContent=snapshot?'갱신하지 못했습니다. 마지막으로 받은 일정을 표시합니다.':'게시된 일정을 아직 불러올 수 없습니다.' }
-  finally{loading=false}
+const REMEMBER='shift-calendar-mobile:access:v1';
+const dataUrl=location.hostname==='gktjsdldi.github.io'
+  ? 'https://raw.githubusercontent.com/gktjsdldi/shift-calendar-mobile/secure-data/calendar.enc.json'
+  : './calendar.enc.json';
+const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+let access=null;
+try{access=JSON.parse(localStorage.getItem(REMEMBER))}catch{}
+function lock(message){
+  access=null;snapshot=null;
+  try{localStorage.removeItem(REMEMBER)}catch{}
+  render();$('stamp').textContent='';$('calendarView').hidden=true;$('gate').hidden=false;
+  $('gateMessage').textContent=message;
 }
-render();refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+async function refresh(password){
+  if(loading||(!password&&!access))return;
+  loading=true;$('unlockBtn').disabled=true;
+  try{
+    const res=await fetch(dataUrl+'?t='+Math.floor(Date.now()/30000),{cache:'no-store'});
+    if(!res.ok)throw Error('network');
+    const envelope=await res.json();
+    if(envelope.format!==1 || !envelope.data || !envelope.salt || !envelope.iv)throw Error('format');
+    let candidate=access;
+    if(password){
+      const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+      const derived=await crypto.subtle.deriveBits({name:'PBKDF2',salt:bytes(envelope.salt),iterations:600000,hash:'SHA-256'},secret,256);
+      candidate={salt:envelope.salt,key:btoa(String.fromCharCode(...new Uint8Array(derived)))};
+    }
+    let plain;
+    try{
+      if(candidate.salt!==envelope.salt)throw Error();
+      const aes=await crypto.subtle.importKey('raw',bytes(candidate.key),'AES-GCM',false,['decrypt']);
+      plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(envelope.iv)},aes,bytes(envelope.data));
+    }catch{
+      lock(password?'시크릿 키가 맞지 않습니다. 다시 입력해 주세요.':'시크릿 키를 다시 입력해 주세요.');
+      $('secret').focus();return;
+    }
+    const next=JSON.parse(new TextDecoder().decode(plain));
+    if(next.version!==1||!next.settings?.shiftCycle?.length||!Array.isArray(next.events)||!Array.isArray(next.notices)||!Array.isArray(next.holidays))throw Error('format');
+    access=candidate;
+    let rememberError=false;
+    if(password){
+      try{localStorage.setItem(REMEMBER,JSON.stringify(candidate))}catch{rememberError=true}
+      $('secret').value='';
+    }
+    const today=koreaDay.format(new Date());
+    const changedDay=today!==lastToday;
+    if(changedDay){if(selected===lastToday)selected=today;lastToday=today}
+    if(snapshot?.publishedAt!==next.publishedAt||changedDay){snapshot=next;render()}
+    $('gate').hidden=true;$('calendarView').hidden=false;
+    $('stamp').textContent='마지막 게시 · '+new Date(next.publishedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국시간)';
+    $('status').textContent=rememberError?'이 브라우저에서는 키를 저장할 수 없어 다음 접속 때 다시 입력해야 합니다.':'';
+  }catch{
+    if(snapshot)$('status').textContent='갱신하지 못했습니다. 마지막으로 받은 일정을 표시합니다.';
+    else $('gateMessage').textContent='달력을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';
+  }finally{loading=false;$('unlockBtn').disabled=false}
+}
+$('gateForm').onsubmit=e=>{e.preventDefault();refresh($('secret').value.trim().toUpperCase())};
+refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 </script></body></html>
