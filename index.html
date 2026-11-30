@@ -13,7 +13,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;marg
 ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-left:4px solid #88b8db;background:#26334a;border-radius:5px;margin:.35rem 0;overflow-wrap:anywhere;white-space:pre-wrap}.meta{color:#bacbdf;font-size:.85rem}#detail{scroll-margin-top:.5rem}#stamp{font-size:.82rem}
 [hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:#355781}#gateMessage{color:#ffc9bf}</style></head><body><main><header><h1>김포공항 관제통신소</h1><small>근무 달력</small></header>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
-<form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
+<form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
 <div id="calendarView" hidden><section><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
 <div id="week" aria-hidden="true"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
@@ -163,7 +163,7 @@ async function refresh(password){
     else $('gateMessage').textContent='달력을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';
   }finally{loading=false;$('unlockBtn').disabled=false}
 }
-$('gateForm').onsubmit=e=>{e.preventDefault();refresh($('secret').value.trim().toUpperCase())};
+$('gateForm').onsubmit=e=>{e.preventDefault();refresh($('secret').value)};
 refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 </script></body></html>
