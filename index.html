@@ -404,13 +404,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
     area.hidden = installed || standalone.matches || navigator.standalone === true || !(promptEvent || kakao || ios || android);
     if (area.hidden || promptEvent) toggleHelp(false);
   }
-  const launchStep = kakao
-    ? (ios ? '카카오톡의 주소 또는 메뉴에서 ‘다른 브라우저로 열기’를 선택해 Safari로 여세요. '
-           : '카카오톡 메뉴에서 ‘다른 브라우저로 열기’를 선택해 Chrome으로 여세요. ')
-    : '';
-  document.getElementById('installSteps').textContent = launchStep + (ios
-    ? 'Safari에서 공유 → 홈 화면에 추가를 누르세요.'
-    : 'Chrome에서 홈 추가를 누르거나, 메뉴 → 홈 화면에 추가를 선택하세요.');
+  document.getElementById('installSteps').textContent =
+    '우측 하단 점 버튼을 눌러서 ‘다른 브라우저로 열기’로 chrome에서 여세요. chrome에서 상단 다운 버튼으로 웹페이지 추가 후 앱으로 활용 가능합니다.';
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     promptEvent = event;
