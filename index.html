@@ -2,26 +2,44 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#152138"><title>김포공항 관제통신소 · 근무 달력</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101827;color:#f1f5fa;font:1rem/1.5 system-ui,"Malgun Gothic",sans-serif}
+:root{color-scheme:dark;--bg:#101827;--ink:#f1f5fa;--muted:#b6c6d9;--border:#354259;--card:#192539;--button:#263752;--outline:#455874;--week:#c5d1e3;--count:#a9d7ff;--sun:#ffabb0;--sat:#a9c8ff;--today:#85cfff;--selected:#364e70;--mark:#97d7ff;--focus:#ffdc87;--item:#26334a;--detail:#bacbdf;--action:#355781;--warning:#ffc9bf}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f5f9;--ink:#172239;--muted:#465a72;--border:#c6d1de;--card:#ffffff;--button:#f4f7fb;--outline:#bac7d7;--week:#3e5066;--count:#005795;--sun:#ac2737;--sat:#204e9c;--today:#2071b2;--selected:#dceaff;--mark:#2369a0;--focus:#8d5200;--item:#eef3fa;--detail:#4d6078;--action:#294e80;--warning:#982d26}
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,"Malgun Gothic",sans-serif}
 main{max-width:50rem;margin:auto;padding:1rem clamp(.5rem,3vw,1.5rem) 3rem}header{padding:.5rem .3rem 1rem}
-h1{font-size:1.25rem;margin:0}h2{font-size:1.15rem;margin:0}p{margin:.45rem 0}small,#status{color:#b6c6d9}
-section{margin-bottom:.8rem;padding:clamp(.45rem,2vw,1rem);border:1px solid #354259;border-radius:14px;background:#192539}
-nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:1rem}button{font:inherit;color:inherit;background:#263752;border:1px solid #455874;border-radius:8px;cursor:pointer;min-height:44px}nav button{min-width:44px}
-#week,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#week{text-align:center;color:#c5d1e3;font-size:.86rem;margin-bottom:.4rem}
-.day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;min-height:4.3rem;line-height:1.25}.day strong{font-size:1.05rem}.day small{font-size:.75rem}.day span{color:#a9d7ff;font-size:.7rem}
-.sun strong,#week :first-child,.holiday strong{color:#ffabb0}.sat strong,#week :last-child{color:#a9c8ff}.day[aria-current=date]{border:2px solid #85cfff}.day[aria-pressed=true]{background:#364e70;box-shadow:inset 0 -3px #97d7ff}button:focus-visible{outline:2px solid #ffdc87}
-ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-left:4px solid #88b8db;background:#26334a;border-radius:5px;margin:.35rem 0;overflow-wrap:anywhere;white-space:pre-wrap}.meta{color:#bacbdf;font-size:.85rem}#detail{scroll-margin-top:.5rem}#stamp{font-size:.82rem}
-[hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:#355781}#gateMessage{color:#ffc9bf}</style></head><body><main><header><h1>김포공항 관제통신소</h1><small>근무 달력</small></header>
+h1{font-size:1.25rem;margin:0}h2{font-size:1.15rem;margin:0}p{margin:.45rem 0}small,#status{color:var(--muted)}
+section{margin-bottom:.8rem;padding:clamp(.45rem,2vw,1rem);border:1px solid var(--border);border-radius:14px;background:var(--card)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:1rem}button{font:inherit;color:inherit;background:var(--button);border:1px solid var(--outline);border-radius:8px;cursor:pointer;min-height:44px}nav button{min-width:44px}
+#week,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#week{text-align:center;color:var(--week);font-size:.86rem;margin-bottom:.4rem}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;min-height:4.3rem;line-height:1.25}.day strong{font-size:1.05rem}.day small{font-size:.75rem}.day span{color:var(--count);font-size:.7rem}
+.sun strong,#week :first-child,.holiday strong{color:var(--sun)}.sat strong,#week :last-child{color:var(--sat)}.day[aria-current=date]{border:2px solid var(--today)}.day[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 -3px var(--mark)}button:focus-visible{outline:2px solid var(--focus)}
+ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-left:4px solid #88b8db;background:var(--item);border-radius:5px;margin:.35rem 0;overflow-wrap:anywhere;white-space:pre-wrap}.meta{color:var(--detail);font-size:.85rem}#detail{scroll-margin-top:.5rem}#stamp{font-size:.82rem}
+[hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:var(--action)}#gateMessage{color:var(--warning)}
+header{display:flex;gap:.45rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.themes{display:flex;gap:3px}.themes button{padding:.3rem .55rem;font-size:.82rem}.themes [aria-pressed=true]{border-color:var(--mark);background:var(--selected);font-weight:700}#unlockBtn{color:white}
+</style></head><body><main><header><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light">라이트모드</button><button type="button" data-mode="dark">다크모드</button></div></header>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
 <form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
 <div id="calendarView" hidden><section><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
 <div id="week" aria-hidden="true"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
 <section id="detail"><h2 id="dateLabel"></h2><p id="shift" class="meta"></p><ul id="items"></ul></section>
-<section id="notices" hidden><h2>공지사항</h2><ul id="noticeItems"></ul></section>
 <p id="status" role="status"></p><small id="stamp"></small></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
+const themeKey='shift-calendar-mobile:theme';
+const themeButtons=document.querySelectorAll('[data-mode]');
+function setTheme(mode){
+  document.documentElement.dataset.theme=mode;
+  themeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
+  document.querySelector('meta[name="theme-color"]').content=mode==='light'?'#f3f5f9':'#101827';
+}
+let initialTheme='dark';
+try{if(localStorage.getItem(themeKey)==='light')initialTheme='light'}catch{}
+setTheme(initialTheme);
+themeButtons.forEach(button=>button.onclick=()=>{
+  setTheme(button.dataset.mode);
+  try{localStorage.setItem(themeKey,button.dataset.mode)}catch{}
+});
 const koreaDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
 const weekday='일월화수목금토';
 let selected=koreaDay.format(new Date()), lastToday=selected, snapshot=null, loading=false;
@@ -100,8 +118,6 @@ function render(){
   if(snapshot?.summaryOnly && events.length)listItem(items,'등록된 일정 '+events.length+'건');
   else events.forEach(e=>listItem(items,e.label,e.color));
   if(snapshot&&!events.length)listItem(items,'등록된 일정이 없습니다.');
-  $('notices').hidden=!snapshot?.notices.length;$('noticeItems').replaceChildren();
-  snapshot?.notices.forEach(n=>listItem($('noticeItems'),[n.title,n.content].filter(Boolean).join('\n'),n.color));
 }
 function changeMonth(delta){const d=parseKey(selected);selected=dateKey(new Date(d.getFullYear(),d.getMonth()+delta,1));render()}
 $('prev').onclick=()=>changeMonth(-1);$('next').onclick=()=>changeMonth(1);
@@ -144,7 +160,7 @@ async function refresh(password){
       $('secret').focus();return;
     }
     const next=JSON.parse(new TextDecoder().decode(plain));
-    if(next.version!==1||!next.settings?.shiftCycle?.length||!Array.isArray(next.events)||!Array.isArray(next.notices)||!Array.isArray(next.holidays))throw Error('format');
+    if(next.version!==1||!next.settings?.shiftCycle?.length||!Array.isArray(next.events)||!Array.isArray(next.holidays))throw Error('format');
     access=candidate;
     let rememberError=false;
     if(password){
