@@ -65,7 +65,21 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padd
 #closePicker:hover,#closePicker:focus-visible{color:var(--ink)}
 #pickerMonths{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}#pickerMonths [aria-pressed=true]{border-color:var(--accent);background:var(--selected);font-weight:700}
 @media(max-width:380px){.month-actions button{padding:0 .32rem;font-size:.8rem}#prev,#next{min-width:27px}.themes button{width:36px}}
+#installArea{margin:.6rem 0 0}
+#installArea button{font-size:.9rem;padding:0 .75rem}
+#installHelp{margin-top:.4rem;padding:.7rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card)}
+#installHelp p{margin-bottom:.45rem}
+#installUrl{display:block;width:100%;margin-top:.4rem}
 </style></head><body><main><header><div class="brand"><svg class="plane-icon" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2.5 1.5V22l4-1 4 1v-1.5L13 19v-5.5l8 2.5z"/></svg><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light" aria-label="라이트모드" title="라이트모드"><span aria-hidden="true">☼</span></button><button type="button" data-mode="dark" aria-label="다크모드" title="다크모드"><span aria-hidden="true">☾</span></button></div></header>
+<section id="installArea" aria-label="달력 설치" hidden>
+  <button type="button" id="installCalendar" aria-controls="installHelp" aria-expanded="false">홈 화면에 추가</button>
+  <div id="installHelp" hidden>
+    <p id="installSteps"></p>
+    <button type="button" id="copyCalendarUrl">달력 주소 복사</button>
+    <span id="copyFeedback" role="status"></span>
+    <input id="installUrl" aria-label="복사할 달력 주소" readonly hidden>
+  </div>
+</section>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
 <form id="gateForm"><label for="secret">달력 시크릿 키</label><input id="secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="unlockBtn" type="submit">달력 열기</button></form>
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
@@ -357,4 +371,75 @@ async function refresh(password){
 $('gateForm').onsubmit=e=>{e.preventDefault();refresh($('secret').value)};
 refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-</script></body></html>
+</script><script>
+(() => {
+  const area = document.getElementById('installArea');
+  const button = document.getElementById('installCalendar');
+  const help = document.getElementById('installHelp');
+  const ua = navigator.userAgent;
+  const kakao = /KAKAOTALK/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const standalone = matchMedia('(display-mode: standalone)');
+  let promptEvent = null;
+  let installed = false;
+
+  function toggleHelp(open) {
+    help.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+  function update() {
+    area.hidden = installed || standalone.matches || navigator.standalone === true || !(promptEvent || kakao || ios || android);
+    button.textContent = promptEvent ? '달력 앱 설치' : '홈 화면에 추가';
+    if (area.hidden || promptEvent) toggleHelp(false);
+  }
+  const launchStep = kakao
+    ? (ios ? '카카오톡의 주소 또는 메뉴에서 ‘다른 브라우저로 열기’를 선택해 Safari로 여세요. '
+           : '카카오톡 메뉴에서 ‘다른 브라우저로 열기’를 선택해 Chrome으로 여세요. ')
+    : '';
+  document.getElementById('installSteps').textContent = launchStep + (ios
+    ? 'Safari에서 공유 → 홈 화면에 추가를 누르세요.'
+    : 'Chrome에서 달력 앱 설치를 누르거나, 메뉴 → 홈 화면에 추가를 선택하세요.');
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    promptEvent = event;
+    update();
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    promptEvent = null;
+    update();
+  });
+  standalone.addEventListener?.('change', update);
+  button.onclick = async () => {
+    if (!promptEvent) { toggleHelp(help.hidden); return; }
+    const event = promptEvent;
+    promptEvent = null;
+    try {
+      await event.prompt();
+      await event.userChoice;
+      update();
+    } catch {
+      update();
+      toggleHelp(true);
+    }
+  };
+  document.getElementById('copyCalendarUrl').onclick = async () => {
+    const url = new URL('./', location.href).href;
+    const message = document.getElementById('copyFeedback');
+    try {
+      await navigator.clipboard.writeText(url);
+      message.textContent = '주소를 복사했습니다.';
+    } catch {
+      const input = document.getElementById('installUrl');
+      input.value = url;
+      input.hidden = false;
+      input.focus();
+      input.select();
+      message.textContent = '아래 주소를 길게 눌러 복사하세요.';
+    }
+  };
+  update();
+})();
+</script>
+</body></html>
