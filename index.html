@@ -191,9 +191,11 @@ function render(){
   $('roster').hidden=!groups;
   const teams=snapshot?getShiftLabel(active):'';
   const fixed=groups && active.getDay()!==0 && active.getDay()!==6 && !holiday ? groups['일근'] : [];
-  const dayNames=[...(fixed||[]), ...(groups?.[teams[0]]||[])];
+  const roster=snapshot?.settings.dateRosters?.[selected];
+  const dayNames=roster?.day ?? [...(fixed||[]), ...(groups?.[teams[0]]||[])];
+  const nightNames=roster?.night ?? groups?.[teams[1]] ?? [];
   $('dayNames').textContent=groups?(dayNames.join(', ')||'미등록'):'';
-  $('nightNames').textContent=groups?((groups[teams[1]]||[]).join(', ')||'미등록'):'';
+  $('nightNames').textContent=groups?(nightNames.join(', ')||'미등록'):'';
   const items=$('items');items.replaceChildren();const events=entries(selected,active);
   for(const [kind,title] of [['work','근무'],['schedule','일정'],[undefined,'미분류']]){
     const rows=events.filter(event=>event.kind===kind);
