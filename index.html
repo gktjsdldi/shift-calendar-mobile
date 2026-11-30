@@ -17,6 +17,11 @@ ul{padding:0;list-style:none;margin:.55rem 0 0}li{padding:.6rem .7rem;border-lef
 [hidden]{display:none!important}#gate{max-width:30rem;margin:1.3rem auto;padding:1.2rem}#gateForm{display:grid;gap:.65rem;margin:.9rem 0}#secret{min-width:0;padding:.8rem;border:1px solid #597088;border-radius:8px;font:inherit}#unlockBtn{background:var(--action)}#gateMessage{color:var(--warning)}
 header{display:flex;gap:.45rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.themes{display:flex;gap:3px}.themes button{padding:.3rem .55rem;font-size:.82rem}.themes [aria-pressed=true]{border-color:var(--mark);background:var(--selected);font-weight:700}#unlockBtn{color:white}
 .day span{max-width:100%;overflow-wrap:anywhere;font-size:clamp(.59rem,2.65vw,.73rem)}
+.roster-line{display:block;margin-top:.45em}
+.event-group{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.45rem;margin-top:.4rem}
+.event-group h3{margin:0;padding:.12rem .38rem;border:1px solid var(--outline);border-radius:.35rem;color:var(--detail);font-size:.76rem}
+.event-group ul{display:flex;flex-wrap:wrap;gap:.25rem;margin:0}
+.event-group li{margin:0;padding:.16rem .45rem;border-left-width:3px;font-size:.88rem;max-width:100%}
 #shiftLine{overflow-wrap:anywhere}#shift{white-space:nowrap}#grid,#week{touch-action:pan-y pinch-zoom}
 </style></head><body><main><header><div><h1>김포공항 관제통신소</h1><small>근무 달력</small></div><div class="themes" role="group" aria-label="화면 테마"><button type="button" data-mode="light">라이트모드</button><button type="button" data-mode="dark">다크모드</button></div></header>
 <section id="gate" aria-labelledby="gateTitle"><h2 id="gateTitle">시크릿 키 입력</h2>
@@ -24,7 +29,7 @@ header{display:flex;gap:.45rem 1rem;align-items:center;justify-content:space-bet
 <p class="meta">한 번 입력하면 이 브라우저에서 다음부터 바로 열립니다.</p><p id="gateMessage" role="status"></p></section>
 <div id="calendarView" hidden><section id="monthPanel"><nav aria-label="월 이동"><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="today">오늘</button><button id="next" aria-label="다음 달">›</button></nav>
 <div id="week" aria-hidden="true"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
-<section id="detail"><h2 id="dateLabel"></h2><p id="shiftLine" class="meta"><span id="shift"></span><span id="roster" hidden> · 주간근무: <span id="dayNames"></span> · 야간근무: <span id="nightNames"></span></span><span id="holiday"></span></p><ul id="items"></ul></section>
+<section id="detail"><h2 id="dateLabel"></h2><p id="shiftLine" class="meta"><span id="shift"></span><span id="holiday"></span><span id="roster" hidden><span class="roster-line">주간근무: <span id="dayNames"></span></span><span class="roster-line">야간근무: <span id="nightNames"></span></span></span></p><div id="items"></div></section>
 <p id="status" role="status"></p><small id="stamp"></small></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -109,7 +114,7 @@ function render(){
     const workCount=dayEvents.filter(e=>e.kind==='work').length;
     const counts=dayEvents.some(e=>!e.kind)
       ? [['전체',dayEvents.length]]
-      : [['일정',dayEvents.length-workCount],['근무',workCount]];
+      : [['근무',workCount],['일정',dayEvents.length-workCount]];
     b.className='day '+(holiday?'holiday':wd===0?'sun':wd===6?'sat':'');b.dataset.key=key;
     if(d===1)b.style.gridColumnStart=wd+1;
     b.setAttribute('aria-pressed',String(key===selected));if(key===lastToday)b.setAttribute('aria-current','date');
@@ -130,9 +135,20 @@ function render(){
   $('dayNames').textContent=groups?(dayNames.join(', ')||'미등록'):'';
   $('nightNames').textContent=groups?((groups[teams[1]]||[]).join(', ')||'미등록'):'';
   const items=$('items');items.replaceChildren();const events=entries(selected,active);
-  if(snapshot?.summaryOnly && events.length)listItem(items,'등록된 일정 '+events.length+'건');
-  else events.forEach(e=>listItem(items,e.label,e.color));
-  if(snapshot&&!events.length)listItem(items,'등록된 일정이 없습니다.');
+  for(const [kind,title] of [['work','근무'],['schedule','일정'],[undefined,'미분류']]){
+    const rows=events.filter(event=>event.kind===kind);
+    if(!rows.length)continue;
+    const group=document.createElement('div');
+    group.className='event-group';
+    const heading=document.createElement('h3');
+    heading.textContent=title;
+    const list=document.createElement('ul');
+    if(snapshot.summaryOnly)listItem(list,rows.length+'건');
+    else rows.forEach(event=>listItem(list,event.label,event.color));
+    group.append(heading,list);
+    items.append(group);
+  }
+  if(snapshot&&!events.length)items.textContent='등록된 근무·일정이 없습니다.';
 }
 function changeMonth(delta){const d=parseKey(selected);selected=dateKey(new Date(d.getFullYear(),d.getMonth()+delta,1));render()}
 $('prev').onclick=()=>changeMonth(-1);$('next').onclick=()=>changeMonth(1);
